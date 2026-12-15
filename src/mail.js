@@ -80,4 +80,4 @@ async function pollInbox() {
   } finally { await c.logout(); }
 }
 
-module.exports = { maybeReport, pollInbox, buildReport };
+module.exports = { maybeReport, pollInbox, buildReport, PARSE };

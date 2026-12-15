@@ -11,8 +11,9 @@ function merge(c, p = {}) {
     const v = Number(p[k]);
     if (p[k] !== undefined && p[k] !== null && Number.isFinite(v) && v >= lo && v <= hi) o[k] = int ? Math.round(v) : v;
   };
-  num('max_position_pct', 1, 50); num('max_hold_days', 1, 10, true);
-  num('min_cash_pct', 0, 90); num('max_new_trades_per_day', 0, 50, true);
+  // emails may tighten the committee's pilot rules (10% cap, 3-day hold, cash never exhausted), never loosen them
+  num('max_position_pct', 1, 10); num('max_hold_days', 1, 3, true);
+  num('min_cash_pct', 2, 90); num('max_new_trades_per_day', 0, 50, true);
   if (typeof p.paused === 'boolean') o.paused = p.paused;
   const up = (a) => (Array.isArray(a) ? a.map((s) => String(s).toUpperCase().trim()).filter(Boolean) : []);
   o.banned_symbols = [...new Set([...o.banned_symbols, ...up(p.ban_add)])].filter((s) => !up(p.ban_remove).includes(s));

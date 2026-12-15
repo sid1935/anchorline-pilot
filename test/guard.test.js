@@ -14,4 +14,7 @@ assert.strictEqual(g.size({ equity: eq, cash: 5000, confidence: 1, cons: g.DEFAU
 assert.strictEqual(g.rejectBuy({ symbol: 'TSLA', held: new Set(), todayCount: 0, cons: c }), 'TSLA banned by instruction');
 assert(g.rejectBuy({ symbol: 'AAPL', held: new Set(['AAPL']), todayCount: 0, cons: c }));
 assert(g.rejectBuy({ symbol: 'AAPL', held: new Set(), todayCount: 0, cons: g.merge(c, { paused: true }) }));
+assert.strictEqual(g.merge(g.DEFAULTS, { max_position_pct: 100, min_cash_pct: 0, max_hold_days: 9 }).max_position_pct, 10); // emails cannot loosen the pilot rules
+assert.strictEqual(g.merge(g.DEFAULTS, { min_cash_pct: 0 }).min_cash_pct, 5);
+assert.strictEqual(g.merge(g.DEFAULTS, { max_hold_days: 9 }).max_hold_days, 3);
 console.log('guard tests pass');
