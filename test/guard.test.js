@@ -1,0 +1,17 @@
+const assert = require('assert');
+const g = require('../src/guard');
+
+let c = g.merge(g.DEFAULTS, { max_position_pct: 5, ban_add: ['tsla'], note: 'avoid energy' });
+assert.strictEqual(c.max_position_pct, 5);
+assert.deepStrictEqual(c.banned_symbols, ['TSLA']);
+assert.strictEqual(g.merge(c, { max_position_pct: 'abc', max_hold_days: 99 }).max_hold_days, 3); // bad values ignored
+assert.deepStrictEqual(g.merge(c, { ban_remove: ['TSLA'] }).banned_symbols, []);
+
+const eq = 100000;
+assert(g.size({ equity: eq, cash: eq, confidence: 1, cons: g.DEFAULTS }) <= eq * 0.1); // never above 10%
+assert(g.size({ equity: eq, cash: eq, confidence: 1, cons: c }) <= eq * 0.05);
+assert.strictEqual(g.size({ equity: eq, cash: 5000, confidence: 1, cons: g.DEFAULTS }), 0); // only the cash reserve left
+assert.strictEqual(g.rejectBuy({ symbol: 'TSLA', held: new Set(), todayCount: 0, cons: c }), 'TSLA banned by instruction');
+assert(g.rejectBuy({ symbol: 'AAPL', held: new Set(['AAPL']), todayCount: 0, cons: c }));
+assert(g.rejectBuy({ symbol: 'AAPL', held: new Set(), todayCount: 0, cons: g.merge(c, { paused: true }) }));
+console.log('guard tests pass');

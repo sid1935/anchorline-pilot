@@ -1,0 +1,41 @@
+// Pure rule logic: every trade passes through here, whatever the LLM says.
+const DEFAULTS = {
+  max_position_pct: 10, max_hold_days: 3, min_cash_pct: 5, max_new_trades_per_day: 8,
+  banned_symbols: [], paused: false, notes: [],
+};
+
+// Applies an email-derived patch. Unknown keys are ignored; numbers are range-checked.
+function merge(c, p = {}) {
+  const o = { ...c, banned_symbols: [...c.banned_symbols], notes: [...c.notes] };
+  const num = (k, lo, hi, int) => {
+    const v = Number(p[k]);
+    if (p[k] !== undefined && p[k] !== null && Number.isFinite(v) && v >= lo && v <= hi) o[k] = int ? Math.round(v) : v;
+  };
+  num('max_position_pct', 1, 50); num('max_hold_days', 1, 10, true);
+  num('min_cash_pct', 0, 90); num('max_new_trades_per_day', 0, 50, true);
+  if (typeof p.paused === 'boolean') o.paused = p.paused;
+  const up = (a) => (Array.isArray(a) ? a.map((s) => String(s).toUpperCase().trim()).filter(Boolean) : []);
+  o.banned_symbols = [...new Set([...o.banned_symbols, ...up(p.ban_add)])].filter((s) => !up(p.ban_remove).includes(s));
+  if (typeof p.note === 'string' && p.note.trim()) o.notes.push(p.note.trim().slice(0, 500));
+  return o;
+}
+
+// Dollar size for a new buy, or 0 if the rules forbid it.
+function size({ equity, cash, confidence, cons }) {
+  const cap = (equity * cons.max_position_pct) / 100 * 0.9; // 10% headroom so price drift stays under the cap
+  const target = equity * 0.05 * (0.6 + 0.4 * Math.min(1, confidence));
+  const spendable = cash - (equity * cons.min_cash_pct) / 100;
+  const n = Math.min(cap, target, spendable);
+  return n >= 50 ? Math.floor(n * 100) / 100 : 0;
+}
+
+// Returns a rejection reason string, or null if the buy is allowed.
+function rejectBuy({ symbol, held, todayCount, cons }) {
+  if (cons.paused) return 'trading paused by instruction';
+  if (cons.banned_symbols.includes(symbol)) return `${symbol} banned by instruction`;
+  if (held.has(symbol)) return `already hold ${symbol}`;
+  if (todayCount >= cons.max_new_trades_per_day) return 'daily new-trade limit reached';
+  return null;
+}
+
+module.exports = { DEFAULTS, merge, size, rejectBuy };
