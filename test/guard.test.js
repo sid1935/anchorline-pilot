@@ -22,4 +22,10 @@ assert.strictEqual(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, 
 assert(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, cons: g.DEFAULTS, dayChange: 0.05 }));
 assert.strictEqual(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, cons: g.DEFAULTS, dayChange: null }), null); // fails open if no quote
 assert.strictEqual(g.theme('nonsense'), 'other');
+const S = { sprintDay: '2026-12-16' };
+assert(g.sprintExit({ ...S, days: 1, entryDay: '2026-12-15', today: '2026-12-16', hour: 10.5 })); // yesterday's trade sold after 10:00 ET
+assert.strictEqual(g.sprintExit({ ...S, days: 1, entryDay: '2026-12-15', today: '2026-12-16', hour: 9.8 }), null);
+assert.strictEqual(g.sprintExit({ ...S, days: 0, entryDay: '2026-12-16', today: '2026-12-16', hour: 12 }), null); // today's trade is held
+assert(g.sprintExit({ ...S, days: 0, entryDay: '2026-12-16', today: '2026-12-16', hour: 15.3 })); // then closed before the day ends
+assert.strictEqual(g.sprintExit({ ...S, days: 1, entryDay: '2026-12-16', today: '2026-12-17', hour: 11 }), null); // sprint over
 console.log('guard tests pass');

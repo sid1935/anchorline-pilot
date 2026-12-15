@@ -5,6 +5,7 @@ const news = require('./news');
 const llm = require('./llm');
 const guard = require('./guard');
 
+const SPRINT_DAY = process.env.SPRINT_DAY || '2026-12-16';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const etParts = (d = new Date()) => Object.fromEntries(
   new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
@@ -68,6 +69,7 @@ async function manageExits(pos, cons, equity) {
     let why = null;
     if (plpc <= -0.04) why = `stop-loss at ${(plpc * 100).toFixed(1)}%`;
     else if (plpc >= 0.06) why = `take-profit at +${(plpc * 100).toFixed(1)}%`;
+    else if ((why = guard.sprintExit({ days, entryDay: t.entry_day, today: etDay(), hour: etHour(), sprintDay: SPRINT_DAY }))) { /* sprint exit */ }
     else if (days >= cons.max_hold_days) why = `held ${days} trading days (limit ${cons.max_hold_days})`;
     else if (lastDay) why = 'pilot ends today, closing all positions';
     else if (cons.banned_symbols.includes(t.symbol)) why = 'symbol banned by new instruction';
@@ -95,6 +97,7 @@ async function tick() {
   const positions = Object.fromEntries((await alpaca.positions()).map((p) => [p.symbol, p]));
   await manageExits(positions, cons, equity);
   if (cons.paused) return note('Trading paused by an instruction email.');
+  if (etDay() === SPRINT_DAY && etHour() >= 15) return; // too late to open and still close in the sprint day
   if (etDay() >= process.env.PILOT_END && etHour() >= 14) return; // too late to open and exit before pilot end
 
   const items = await news.fresh();

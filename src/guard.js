@@ -45,4 +45,13 @@ function rejectBuy({ symbol, held, todayCount, cons, themeCount = 0, dayChange =
   return null;
 }
 
-module.exports = { DEFAULTS, merge, size, rejectBuy, THEMES, theme };
+// Checkpoint sprint: 20 completed trades are wanted by the end of sprintDay (US time).
+// Earlier positions are sold after 10:00 ET that day; that day's own trades are sold from 15:15 ET.
+function sprintExit({ days, entryDay, today, hour, sprintDay }) {
+  if (!sprintDay || today > sprintDay) return null;
+  if (days >= 1 && hour >= 10) return `planned exit before the ${sprintDay} 20-trade checkpoint`;
+  if (entryDay === today && today === sprintDay && hour >= 15.25) return 'checkpoint close: completing the day\'s trades before the sprint day ends';
+  return null;
+}
+
+module.exports = { sprintExit, DEFAULTS, merge, size, rejectBuy, THEMES, theme };
