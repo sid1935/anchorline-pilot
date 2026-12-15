@@ -15,6 +15,7 @@ async function init() {
     id SERIAL PRIMARY KEY, symbol TEXT, status TEXT, qty NUMERIC, entry_price NUMERIC, entry_time TIMESTAMPTZ,
     entry_day DATE, exit_price NUMERIC, exit_time TIMESTAMPTZ, pnl NUMERIC, reason TEXT, exit_reason TEXT,
     news_url TEXT, news_source TEXT, news_headline TEXT, confidence NUMERIC, buy_order TEXT, sell_order TEXT)`);
+  await q(`ALTER TABLE trades ADD COLUMN IF NOT EXISTS theme TEXT`);
   await q(`CREATE TABLE IF NOT EXISTS sources(name TEXT PRIMARY KEY, weight NUMERIC DEFAULT 1, wins INT DEFAULT 0, losses INT DEFAULT 0)`);
   await q(`CREATE TABLE IF NOT EXISTS llm_costs(id SERIAL PRIMARY KEY, ts TIMESTAMPTZ DEFAULT now(), purpose TEXT, model TEXT, cost NUMERIC, tokens INT)`);
   await q(`CREATE TABLE IF NOT EXISTS conditions(id SERIAL PRIMARY KEY, ts TIMESTAMPTZ DEFAULT now(), from_addr TEXT, subject TEXT, body TEXT, patch JSONB)`);

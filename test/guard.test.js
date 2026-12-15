@@ -17,4 +17,9 @@ assert(g.rejectBuy({ symbol: 'AAPL', held: new Set(), todayCount: 0, cons: g.mer
 assert.strictEqual(g.merge(g.DEFAULTS, { max_position_pct: 100, min_cash_pct: 0, max_hold_days: 9 }).max_position_pct, 10); // emails cannot loosen the pilot rules
 assert.strictEqual(g.merge(g.DEFAULTS, { min_cash_pct: 0 }).min_cash_pct, 5);
 assert.strictEqual(g.merge(g.DEFAULTS, { max_hold_days: 9 }).max_hold_days, 3);
+assert(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, cons: g.DEFAULTS, themeCount: 3 }));
+assert.strictEqual(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, cons: g.DEFAULTS, themeCount: 2 }), null);
+assert(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, cons: g.DEFAULTS, dayChange: 0.05 }));
+assert.strictEqual(g.rejectBuy({ symbol: 'AMD', held: new Set(), todayCount: 0, cons: g.DEFAULTS, dayChange: null }), null); // fails open if no quote
+assert.strictEqual(g.theme('nonsense'), 'other');
 console.log('guard tests pass');

@@ -31,12 +31,18 @@ function size({ equity, cash, confidence, cons }) {
 }
 
 // Returns a rejection reason string, or null if the buy is allowed.
-function rejectBuy({ symbol, held, todayCount, cons }) {
+const THEMES = ['ai-infrastructure', 'ai-software', 'semiconductors', 'big-tech', 'biotech-pharma', 'financials', 'energy', 'consumer', 'auto-ev', 'crypto', 'industrial-defense', 'other'];
+const MAX_PER_THEME = 3, MAX_CHASE = 0.04; // no more than 3 open positions per theme; skip stocks already up 4%+ today
+const theme = (t) => (THEMES.includes(t) ? t : 'other');
+
+function rejectBuy({ symbol, held, todayCount, cons, themeCount = 0, dayChange = null }) {
   if (cons.paused) return 'trading paused by instruction';
   if (cons.banned_symbols.includes(symbol)) return `${symbol} banned by instruction`;
   if (held.has(symbol)) return `already hold ${symbol}`;
   if (todayCount >= cons.max_new_trades_per_day) return 'daily new-trade limit reached';
+  if (themeCount >= MAX_PER_THEME) return `already ${MAX_PER_THEME} open positions in this theme`;
+  if (dayChange !== null && dayChange >= MAX_CHASE) return `already up ${(dayChange * 100).toFixed(1)}% today, not chasing`;
   return null;
 }
 
-module.exports = { DEFAULTS, merge, size, rejectBuy };
+module.exports = { DEFAULTS, merge, size, rejectBuy, THEMES, theme };

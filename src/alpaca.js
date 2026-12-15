@@ -24,5 +24,7 @@ module.exports = {
     call(TRADE, '/orders', 'POST', { symbol, qty: String(qty), side: 'sell', type: 'market', time_in_force: 'day' }),
   news: (startIso) =>
     call(DATA, `/v1beta1/news?start=${encodeURIComponent(startIso)}&limit=50&sort=desc&include_content=false`).then((r) => r.news || []),
+  // today's move vs previous close, or null if unavailable
+  dayChange: (s) => call(DATA, `/v2/stocks/${s}/snapshot?feed=iex`).then((r) => (r.latestTrade && r.prevDailyBar ? r.latestTrade.p / r.prevDailyBar.c - 1 : null)).catch(() => null),
   lastPrice: (s) => call(DATA, `/v2/stocks/${s}/trades/latest?feed=iex`).then((r) => r.trade && r.trade.p),
 };
