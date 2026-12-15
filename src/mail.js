@@ -59,14 +59,18 @@ async function pollInbox() {
     try {
       const ids = await c.search({ since: new Date(Date.now() - 4 * 864e5) }, { uid: true });
       for (const uid of ids || []) {
-        const m = await simpleParser((await c.fetchOne(uid, { source: true }, { uid: true })).source);
-        const key = m.messageId || String(uid);
+        // header only first: personal mail is never downloaded, only the sender's address is checked
+        const h = await c.fetchOne(String(uid), { envelope: true }, { uid: true });
+        if (!h || !h.envelope) continue;
+        const key = h.envelope.messageId || String(uid);
         if ((await q('SELECT 1 FROM emails_seen WHERE uid=$1', [key])).length) continue;
-        const from = ((m.from && m.from.value[0] && m.from.value[0].address) || '').toLowerCase();
+        const from = ((h.envelope.from && h.envelope.from[0] && h.envelope.from[0].address) || '').toLowerCase();
         if (from !== process.env.KARTHIK_EMAIL.toLowerCase()) { // other mail is never acted on
           await q('INSERT INTO emails_seen(uid) VALUES($1)', [key]);
           continue;
         }
+        const full = await c.fetchOne(String(uid), { source: true }, { uid: true });
+        const m = await simpleParser(full.source);
         const body = (m.text || '').slice(0, 3000);
         const patch = await llm.json('parse-email', PARSE, `Subject: ${m.subject}\n\n${body}`);
         await q('INSERT INTO conditions(from_addr,subject,body,patch) VALUES($1,$2,$3,$4)', [from, m.subject, body, patch]);
