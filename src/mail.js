@@ -57,7 +57,7 @@ async function pollInbox() {
   try {
     const lock = await c.getMailboxLock('INBOX');
     try {
-      const ids = await c.search({ since: new Date(Date.now() - 4 * 864e5) });
+      const ids = await c.search({ since: new Date(Date.now() - 4 * 864e5) }, { uid: true });
       for (const uid of ids || []) {
         const m = await simpleParser((await c.fetchOne(uid, { source: true }, { uid: true })).source);
         const key = m.messageId || String(uid);
