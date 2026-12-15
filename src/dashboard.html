@@ -1,67 +1,244 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anchorline Capital: News-Driven Pilot</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<title>Anchorline Capital · News-Driven Pilot</title>
 <style>
-body{font:15px system-ui,sans-serif;margin:0;background:#f6f7f9;color:#1b1f24}
-header{background:#14213d;color:#fff;padding:14px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-header h1{font-size:18px;margin:0 auto 0 0} nav button{background:none;border:0;color:#cbd5e1;font:inherit;padding:6px 12px;cursor:pointer;border-radius:6px}
-nav button.on{background:#fca311;color:#14213d;font-weight:600}
-main{max-width:1100px;margin:20px auto;padding:0 16px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
-.card,.box{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 3px #0001}
-.card small{color:#667;display:block}.card b{font-size:22px}
-.pos{color:#0a7d33}.neg{color:#b3261e}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top}
-h2{font-size:15px;margin:18px 0 8px}.box{margin-bottom:16px;overflow-x:auto}
+:root{--bg:#0a0a0b;--panel:#121214;--panel2:#18181b;--line:#222226;--tx:#f4f4f5;--mu:#8b8b94;--dim:#5b5b63;--gn:#34d399;--gn2:#0f2a22;--rd:#f87171;--rd2:#2a1416;--am:#fbbf24;--bl:#7c9cff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;overflow:auto;background:linear-gradient(180deg,#0e0e10,#0a0a0b)}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 10px 22px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+.mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#34d399,#7c9cff);display:grid;place-items:center;color:#06120d;font-weight:800;font-size:14px}
+.sec{font-size:11px;letter-spacing:.09em;color:var(--dim);text-transform:uppercase;padding:18px 12px 6px}
+nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;color:var(--mu);text-decoration:none;font-weight:500}
+nav a:hover{background:var(--panel);color:var(--tx)}
+nav a.on{background:var(--panel2);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
+nav a i{font-style:normal;width:18px;text-align:center;opacity:.9}
+.side-foot{margin:22px 10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--mu);font-size:12px}
+.side-foot b{color:var(--tx);display:block;font-size:13px}
+main{padding:26px 34px 60px;max-width:1240px;width:100%}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font-size:13px;color:var(--mu);font-weight:500;margin:0 auto 0 0;letter-spacing:.01em}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--mu);font-size:12px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 3px #34d39922}
+.hero{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:30px;margin-bottom:26px}
+.big{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1.05}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--gn);background:var(--gn2)}.down{color:var(--rd);background:var(--rd2)}.flat{color:var(--mu);background:var(--panel2)}
+.pos{color:var(--gn)}.neg{color:var(--rd)}.mu{color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 24px;margin-top:26px}
+.stat b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.stat span{color:var(--mu);font-size:12.5px}
+.chartbox{position:relative;min-height:250px}
+.ranges{display:flex;gap:4px;justify-content:flex-end;margin-top:6px}
+.ranges button{background:none;border:0;color:var(--mu);padding:5px 11px;border-radius:8px;font:inherit;font-size:12.5px;cursor:pointer}
+.ranges button.on{background:var(--panel2);color:var(--tx)}
+svg.ch{width:100%;height:230px;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#1c1c20;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;display:none;white-space:nowrap;transform:translate(-50%,-110%)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:20px}
+.panel h2,.h2{font-size:15px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.h2 .sp{margin-left:auto;font-size:12.5px;font-weight:500}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;text-decoration:none;transition:.15s}
+.card:hover{border-color:#34343b;transform:translateY(-1px)}
+.card.gain{background:linear-gradient(160deg,#10261f,#141416 70%);border-color:#1d3a30}
+.card.loss{background:linear-gradient(160deg,#2a1416,#141416 70%);border-color:#44201f}
+.row{display:flex;align-items:center;gap:12px}
+.av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none;letter-spacing:-.02em}
+.grow{flex:1;min-width:0}.t{font-weight:600}.s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.btn{display:inline-block;padding:8px 14px;border-radius:9px;background:#f4f4f5;color:#0a0a0b;font-weight:600;font-size:13px;text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:var(--panel);color:var(--tx);border:1px solid var(--line)}
+.list .item{display:flex;align-items:center;gap:12px;padding:12px 8px;border-radius:12px;text-decoration:none}
+.list .item+.item{border-top:1px solid var(--line)}
+.list a.item:hover{background:var(--panel2)}
+.st{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;display:inline-block}
+.st.open{background:#142b21;color:var(--gn)}.st.closed{background:var(--panel2);color:var(--mu)}.st.pend{background:#2b2410;color:var(--am)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.link{cursor:pointer}tr.link:hover td{background:var(--panel2)}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filters button{background:var(--panel);border:1px solid var(--line);color:var(--mu);padding:6px 13px;border-radius:99px;font:inherit;font-size:12.5px;cursor:pointer}
+.filters button.on{color:var(--tx);background:var(--panel2);border-color:#3a3a42}
+.bar{height:7px;border-radius:9px;background:var(--panel2);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#34d399,#7c9cff)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;font-size:13.5px}.kv dt{color:var(--mu)}.kv dd{margin:0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.note{border-left:2px solid var(--am);padding:6px 12px;color:var(--mu);margin:8px 0;background:var(--panel2);border-radius:0 8px 8px 0}
+.crumb{color:var(--mu);font-size:13px;margin-bottom:14px}.crumb a{text-decoration:none}.crumb a:hover{color:var(--tx)}
+.empty{color:var(--mu);padding:26px;text-align:center}
+.pagehead{margin-bottom:22px}.pagehead h2{font-size:26px;letter-spacing:-.03em;margin:0 0 4px}.pagehead p{margin:0;color:var(--mu)}
+.timeline{border-left:1px solid var(--line);margin-left:6px;padding-left:20px}.timeline>div{position:relative;padding-bottom:18px}
+.timeline>div:before{content:"";position:absolute;left:-26px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 4px var(--bg)}
+.timeline>div.x:before{background:var(--dim)}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;flex-wrap:wrap;gap:4px}.sec{width:100%}.hero,.grid2{grid-template-columns:1fr}main{padding:18px}.big{font-size:40px}.side-foot{display:none}}
 </style></head><body>
-<header><h1>Anchorline Capital: News-Driven Pilot (paper money)</h1>
-<nav><button data-v="anand">Owner summary</button><button data-v="karthik">Investment head</button><button data-v="family">Family view</button></nav></header>
-<main id="m">Loading…</main>
+<div class="app">
+<aside>
+  <div class="brand"><div class="mark">A</div>Anchorline</div>
+  <nav id="nav"></nav>
+  <div class="side-foot"><b>Paper money pilot</b>Prices are real, money is not. Not investment advice.</div>
+</aside>
+<main id="m"><div class="empty">Loading…</div></main>
+</div>
 <script>
-const $=(x)=>document.querySelector(x);
-const usd=(n)=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-const cls=(n)=>n>=0?'pos':'neg';
-const esc=(s)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D,chart,view=location.hash.slice(1)||'anand';
+const $=(s)=>document.querySelector(s);
+const esc=(s)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=(n,d=2)=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(n,d=2)=>(n>0?'+':'')+(n*100).toFixed(d)+'%';
+const cls=(n)=>n>0?'pos':n<0?'neg':'mu';
+const badge=(n)=>`<span class="badge ${n>0?'up':n<0?'down':'flat'}">${n>0?'▲':n<0?'▼':'•'} ${pct(n)}</span>`;
+const IST={timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:false};
+const when=(t)=>t?new Date(t).toLocaleString('en-GB',IST)+' IST':'-';
+const hue=(s)=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0),7)%360;
+const av=(sym,sz)=>`<div class="av" style="background:linear-gradient(135deg,hsl(${hue(sym)} 60% 42%),hsl(${(hue(sym)+40)%360} 65% 30%));${sz?`width:${sz}px;height:${sz}px;`:''}">${esc(sym.slice(0,4))}</div>`;
+const statusChip=(s)=>s==='open'?'<span class="st open">Open</span>':s==='closed'?'<span class="st closed">Closed</span>':'<span class="st pend">Pending</span>';
+const PILOT_END='2026-12-18';
+let D,range='all';
 
-const curve=()=>`<div class="box"><canvas id="c" height="90"></canvas></div>`;
-function draw(k){
-  if(chart)chart.destroy();const el=$('#c');if(!el||typeof Chart==='undefined')return;
-  chart=new Chart(el,{type:'line',data:{labels:D.curve.map(p=>new Date(p.t).toLocaleDateString()),datasets:[{label:'Portfolio value',data:D.curve.map(p=>p.equity*k),borderColor:'#14213d',tension:.2}]},options:{plugins:{legend:{display:false}}}});
+const NAV=[
+ ['Investment head',[['overview','◧','Overview'],['positions','◔','Positions'],['trades','⇄','Trades'],['sources','◎','News sources'],['activity','≋','Activity log'],['costs','$','Running costs'],['rules','⚑','Rules & instructions']]],
+ ['Client families',[['family','◍','Family view']]],
+ ['Owner',[['owner','★','Portfolio summary']]]];
+
+function route(){const h=(location.hash||'#/overview').replace(/^#\/?/,'').split('/');return{page:h[0]||'overview',id:h[1]}}
+
+function series(k){
+  const now=new Date(D.now).getTime();
+  let pts=(D.curve||[]).map(p=>({t:p.t,v:p.equity}));
+  if(!pts.length||pts[0].v!==D.start&&pts[0].t>new Date('2026-12-14T00:00:00Z').getTime())pts.unshift({t:new Date('2026-12-14T09:00:00Z').getTime(),v:D.start});
+  pts.push({t:now,v:D.equity});
+  const cut={'1w':7,'1m':30}[range];
+  if(cut)pts=pts.filter(p=>p.t>=now-cut*864e5);
+  if(pts.length<2)pts=[{t:now-36e5,v:D.start},{t:now,v:D.equity}];
+  return pts.map(p=>({t:p.t,v:p.v*k}));
 }
-function cards(k){
-  const eq=D.equity*k,pl=(D.equity-D.start)*k,closed=D.trades.filter(t=>t.status==='closed'),wins=closed.filter(t=>t.pnl>0).length;
-  return `<div class="cards">
-  <div class="card"><small>Portfolio value</small><b>${usd(eq)}</b></div>
-  <div class="card"><small>Profit / loss</small><b class="${cls(pl)}">${usd(pl)}</b><small>${(pl/(D.start*k)*100).toFixed(2)}%</small></div>
-  <div class="card"><small>Cash</small><b>${usd(D.cash*k)}</b></div>
-  <div class="card"><small>Completed trades</small><b>${closed.length}</b><small>${closed.length?wins+' wins':'target 20'}</small></div>
-  <div class="card"><small>Open positions</small><b>${D.positions.length}</b></div></div>`;
+function chart(k){
+  const P=series(k),W=900,H=230,pad=8;
+  const mn=Math.min(...P.map(p=>p.v)),mx=Math.max(...P.map(p=>p.v)),span=Math.max(mx-mn,mx*0.006),lo=mn-(span-(mx-mn))/2,hi=lo+span; // min 0.6% scale so tiny moves are not exaggerated
+  const x=(i)=>pad+(W-2*pad)*(i/(P.length-1)),y=(v)=>H-pad-24-(H-2*pad-40)*((v-lo)/span);
+  let d='M'+x(0)+','+y(P[0].v);
+  for(let i=1;i<P.length;i++){const cx=(x(i-1)+x(i))/2;d+=` C${cx},${y(P[i-1].v)} ${cx},${y(P[i].v)} ${x(i)},${y(P[i].v)}`}
+  const up=P[P.length-1].v>=P[0].v,c=up?'#34d399':'#f87171';
+  const base=k*D.start;
+  return `<div class="chartbox" id="cb"><svg class="ch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
+  ${[0.25,0.5,0.75].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="#222226" stroke-dasharray="3 6"/>`).join('')}
+  ${base>=lo&&base<=hi?`<line x1="0" x2="${W}" y1="${y(base)}" y2="${y(base)}" stroke="#5b5b63" stroke-dasharray="2 5"/>`:''}
+  <path d="${d} L${x(P.length-1)},${H} L${x(0)},${H} Z" fill="url(#g)"/>
+  <path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>
+  <div class="tip" id="tip"></div></div>
+  <div class="ranges">${[['1w','1W'],['1m','1M'],['all','All']].map(([r,l])=>`<button data-r="${r}" class="${range===r?'on':''}">${l}</button>`).join('')}</div>`;
 }
-function positions(k){
-  return `<h2>Open positions</h2><div class="box"><table><tr><th>Stock</th><th>Value</th><th>Unrealised</th></tr>${D.positions.map(p=>`<tr><td>${esc(p.symbol)}</td><td>${usd(p.value*k)}</td><td class="${cls(p.plpc)}">${(p.plpc*100).toFixed(2)}%</td></tr>`).join('')||'<tr><td colspan=3>None</td></tr>'}</table></div>`;
+function wireChart(k){
+  const cb=$('#cb');if(!cb)return;const P=series(k),tip=$('#tip');
+  cb.onmousemove=(e)=>{const r=cb.getBoundingClientRect(),f=(e.clientX-r.left)/r.width,i=Math.max(0,Math.min(P.length-1,Math.round(f*(P.length-1))));
+    tip.style.display='block';tip.style.left=(f*100)+'%';tip.style.top='40%';tip.innerHTML=`<b>${usd(P[i].v)}</b><br><span class="mu">${new Date(P[i].t).toLocaleString('en-GB',IST)}</span>`};
+  cb.onmouseleave=()=>tip.style.display='none';
+  document.querySelectorAll('.ranges button').forEach(b=>b.onclick=()=>{range=b.dataset.r;render()});
 }
-function tradeTable(k,full){
-  return `<div class="box"><table><tr><th>Stock</th><th>Status</th><th>Entry</th><th>Exit</th><th>P/L</th>${full?'<th>Reason and news</th>':''}</tr>${D.trades.map(t=>`<tr><td>${esc(t.symbol)}</td><td>${esc(t.status)}</td><td>${t.entry_price?usd(t.entry_price*1)+'<br><small>'+new Date(t.entry_time).toLocaleString()+'</small>':'-'}</td><td>${t.exit_price?usd(t.exit_price*1)+'<br><small>'+esc(t.exit_reason)+'</small>':'-'}</td><td class="${cls(t.pnl)}">${t.pnl!=null?usd(t.pnl*k):'-'}</td>${full?`<td>${esc(t.reason)}<br><a href="${esc(t.news_url)}" target="_blank" rel="noopener">${esc(t.news_headline)}</a> <small>(${esc(t.news_source)})</small></td>`:''}</tr>`).join('')||'<tr><td colspan=6>No trades yet</td></tr>'}</table></div>`;
+
+function derived(){
+  const closed=D.trades.filter(t=>t.status==='closed'),wins=closed.filter(t=>+t.pnl>0).length;
+  const realized=closed.reduce((a,t)=>a+ +t.pnl,0);
+  const bySym=Object.fromEntries(D.trades.filter(t=>['open','closing','opening'].includes(t.status)).map(t=>[t.symbol,t]));
+  const invested=D.positions.reduce((a,p)=>a+p.value,0);
+  const d=Math.max(0,Math.ceil((new Date(PILOT_END+'T21:00:00Z')-new Date(D.now))/864e5));
+  return{closed,wins,realized,bySym,invested,daysLeft:d,pl:D.equity-D.start};
 }
-const V={
-  anand:()=>cards(1)+curve(1)+positions(1)+`<p><small>Summary view. Prices are real, money is paper.</small></p>`,
-  family:()=>`<div class="box">Representative family: <b>1 of 14</b>, share of portfolio <b>${(D.share*100).toFixed(2)}%</b> (equal split assumed). All figures below are this family's share.</div>`+cards(D.share)+curve(D.share)+positions(D.share)+`<h2>Trades (family share)</h2>`+tradeTable(D.share,false),
-  karthik:()=>{
-    const tot=D.costs.reduce((a,c)=>a+ +c.cost,0);
-    return cards(1)+curve(1)+positions(1)+`<h2>Every trade</h2>`+tradeTable(1,true)+
-    `<h2>Running cost of the system (LLM, per day)</h2><div class="box"><table><tr><th>Day</th><th>Cost</th><th>Tokens</th></tr>${D.costs.map(c=>`<tr><td>${c.day}</td><td>$${c.cost}</td><td>${c.tokens}</td></tr>`).join('')||'<tr><td colspan=3>None yet</td></tr>'}<tr><th>Total</th><th>$${tot.toFixed(4)}</th><th></th></tr></table></div>`+
-    `<h2>Source trust (learned from closed trades)</h2><div class="box"><table><tr><th>Source</th><th>Weight</th><th>Wins</th><th>Losses</th></tr>${D.sources.map(s=>`<tr><td>${esc(s.name)}</td><td>${(+s.weight).toFixed(2)}</td><td>${s.wins}</td><td>${s.losses}</td></tr>`).join('')||'<tr><td colspan=4>No closed trades yet</td></tr>'}</table></div>`+
-    `<h2>Active conditions</h2><div class="box"><pre>${esc(JSON.stringify(D.conditions,null,1))}</pre></div>`+
-    `<h2>Recent decisions and skips</h2><div class="box"><table>${D.runs.map(r=>`<tr><td>${new Date(r.ts).toLocaleString()}</td><td>${esc(r.note)}</td></tr>`).join('')}</table></div>`;
-  }
+
+function hero(k,extra){
+  const X=derived(),pl=X.pl*k;
+  return `<div class="hero"><div>
+   <div class="mu" style="font-size:13px;margin-bottom:6px">Portfolio value</div>
+   <div class="big">${usd(D.equity*k)}</div>
+   <div style="margin-top:10px;display:flex;gap:10px;align-items:center">${badge(X.pl/D.start)}<span class="${cls(pl)}" style="font-weight:600">${pl>=0?'+':''}${usd(pl)}</span><span class="mu">since 14 Dec</span></div>
+   <div class="stats">
+     <div class="stat"><b>${D.positions.length}</b><span>Open positions</span></div>
+     <div class="stat"><b>${X.closed.length}<span style="font-size:14px;color:var(--mu)"> / 20</span></b><span>Completed trades</span></div>
+     <div class="stat"><b>${usd(D.cash*k,0)}</b><span>Cash available</span></div>
+     <div class="stat"><b>${X.closed.length?Math.round(X.wins/X.closed.length*100)+'%':'–'}</b><span>Win rate</span></div>
+   </div>${extra||''}</div>
+   <div>${chart(k)}</div></div>`;
+}
+function posCards(k,link){
+  const X=derived();
+  if(!D.positions.length)return '<div class="empty">No open positions right now.</div>';
+  return `<div class="cards">${D.positions.slice().sort((a,b)=>b.plpc-a.plpc).map(p=>{const t=X.bySym[p.symbol]||{};
+   return `<a class="card ${p.plpc>0.001?'gain':p.plpc<-0.001?'loss':''}" ${link&&t.id?`href="#/trade/${t.id}"`:''}>
+    <div class="row">${av(p.symbol)}<div class="grow"><div class="t">${esc(p.symbol)}</div><div class="s">${esc(t.theme||'')}${t.theme?' · ':''}${p.qty.toFixed(3)} sh</div></div>${badge(p.plpc)}</div>
+    <div class="row"><div class="grow"><div class="s">Position value</div><div class="t num" style="text-align:left">${usd(p.value*k)}</div></div>${t.entry_price?`<div><div class="s">Entry</div><div class="t num">${usd(+t.entry_price)}</div></div>`:''}</div>
+    ${t.news_headline&&link?`<div class="s" style="white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(t.news_headline)}</div>`:''}</a>`}).join('')}</div>`;
+}
+function tradeRows(list,k,full){
+  if(!list.length)return '<div class="empty">No trades yet. The system waits for a news event worth trading.</div>';
+  return `<table><tr><th>Stock</th><th>Status</th><th>Entry</th><th>Exit</th><th style="text-align:right">P/L</th>${full?'<th>News behind the trade</th>':''}</tr>${list.map(t=>`
+   <tr class="${full?'link':''}" ${full?`onclick="location.hash='#/trade/${t.id}'"`:''}>
+    <td><div class="row">${av(t.symbol,32)}<div><div class="t">${esc(t.symbol)}</div><div class="s">${esc(t.theme||'')}</div></div></div></td>
+    <td>${statusChip(t.status)}</td>
+    <td class="num" style="text-align:left">${t.entry_price?usd(+t.entry_price):'–'}<div class="s">${t.entry_time?when(t.entry_time):''}</div></td>
+    <td class="num" style="text-align:left">${t.exit_price?usd(+t.exit_price):'–'}<div class="s">${esc((t.exit_reason||'').slice(0,46))}</div></td>
+    <td class="num ${cls(+t.pnl)}">${t.pnl!=null?usd(+t.pnl*k):'–'}</td>
+    ${full?`<td style="max-width:360px"><div class="s" style="white-space:normal">${esc(t.news_headline)}</div><div class="s">${esc(t.news_source)}</div></td>`:''}</tr>`).join('')}</table>`;
+}
+const head=(t,p)=>`<div class="pagehead"><h2>${t}</h2><p>${p}</p></div>`;
+const topbar=(label)=>`<div class="top"><h1>${label}</h1><span class="chip"><span class="dot"></span>Live · paper account</span><span class="chip">${derived().daysLeft} trading days left</span></div>`;
+
+const PAGES={
+ overview:()=>topbar('Investment head · Overview')+hero(1)+
+  `<div class="panel"><div class="h2">Open positions<a class="sp mu" href="#/positions">See all →</a></div>${posCards(1,true)}</div>
+   <div class="grid2"><div class="panel"><div class="h2">Latest trades<a class="sp mu" href="#/trades">See all →</a></div>${tradeRows(D.trades.slice(0,5),1,true)}</div>
+   <div class="panel"><div class="h2">Latest decisions<a class="sp mu" href="#/activity">Activity log →</a></div><div class="list">${D.runs.slice(0,5).map(r=>`<div class="item"><div class="grow"><div style="white-space:normal">${esc(r.note.slice(0,140))}</div><div class="s">${when(r.ts)}</div></div></div>`).join('')||'<div class="empty">Nothing yet</div>'}</div></div></div>`,
+ positions:()=>topbar('Investment head · Positions')+head('Open positions','Everything currently held. Click a card for the full reasoning and news link.')+
+  `<div class="stats" style="grid-template-columns:repeat(4,1fr);margin:0 0 20px"><div class="stat"><b>${D.positions.length}</b><span>Open</span></div><div class="stat"><b>${usd(derived().invested,0)}</b><span>Invested</span></div><div class="stat"><b>${(derived().invested/D.equity*100).toFixed(1)}%</b><span>Of portfolio</span></div><div class="stat"><b>${usd(D.cash,0)}</b><span>Cash</span></div></div>`+posCards(1,true),
+ trades:()=>{const f=route().id||'all';let l=D.trades;if(f==='open')l=l.filter(t=>t.status!=='closed');if(f==='closed')l=l.filter(t=>t.status==='closed');
+  return topbar('Investment head · Trades')+head('Every trade','Each trade has a written reason and the news it came from. Click a row to open it.')+
+  `<div class="filters">${[['all','All'],['open','Open'],['closed','Closed']].map(([k,v])=>`<button class="${f===k?'on':''}" onclick="location.hash='#/trades/${k}'">${v}</button>`).join('')}</div><div class="panel">${tradeRows(l,1,true)}</div>`},
+ trade:()=>{const t=D.trades.find(x=>String(x.id)===route().id);if(!t)return topbar('Trade')+'<div class="empty">Trade not found.</div>';
+  const px=D.positions.find(p=>p.symbol===t.symbol);
+  return topbar('Investment head · Trade')+`<div class="crumb"><a href="#/trades">Trades</a> / ${esc(t.symbol)} #${t.id}</div>
+  <div class="row" style="margin-bottom:22px">${av(t.symbol,56)}<div class="grow"><div style="font-size:26px;font-weight:700;letter-spacing:-.03em">${esc(t.symbol)}</div><div class="mu">${esc(t.theme||'')} · ${statusChip(t.status)}</div></div>
+   <div style="text-align:right"><div style="font-size:26px;font-weight:700" class="${cls(t.status==='closed'?+t.pnl:(px?px.plpc:0))}">${t.status==='closed'?usd(+t.pnl):(px?pct(px.plpc):'–')}</div><div class="mu">${t.status==='closed'?'Realised P/L':'Unrealised'}</div></div></div>
+  <div class="grid2"><div class="panel"><div class="h2">Why the system bought</div><p style="margin:0 0 14px;font-size:15px;line-height:1.6">${esc(t.reason)}</p>
+   <div class="note">${esc(t.news_headline)}<div class="s">${esc(t.news_source)}</div></div><a class="btn" target="_blank" rel="noopener" href="${esc(t.news_url)}">Open the news source ↗</a></div>
+   <div class="panel"><div class="h2">Details</div><dl class="kv"><dt>Quantity</dt><dd>${t.qty?(+t.qty).toFixed(4):'–'} shares</dd><dt>Entry price</dt><dd>${t.entry_price?usd(+t.entry_price):'–'}</dd><dt>Exit price</dt><dd>${t.exit_price?usd(+t.exit_price):'–'}</dd><dt>Confidence</dt><dd>${t.confidence?(+t.confidence*100).toFixed(0)+'%':'–'}</dd><dt>Source</dt><dd>${esc(t.news_source)}</dd></dl>
+   <div class="h2" style="margin-top:22px">Timeline</div><div class="timeline"><div><b>Bought</b><div class="s">${when(t.entry_time)}</div></div>${t.exit_time?`<div class="x"><b>Sold</b> · ${esc(t.exit_reason)}<div class="s">${when(t.exit_time)}</div></div>`:`<div class="x mu">Will be sold within 3 trading days</div>`}</div></div></div>`},
+ sources:()=>{const src=D.sources;const bySrc={};D.trades.forEach(t=>{const s=t.news_source||'unknown';(bySrc[s]=bySrc[s]||{n:0,c:0,p:0});bySrc[s].n++;if(t.status==='closed'){bySrc[s].c++;bySrc[s].p+= +t.pnl}});
+  const names=[...new Set([...src.map(s=>s.name),...Object.keys(bySrc)])];
+  return topbar('Investment head · News sources')+head('News sources and trust','The system trusts each source by how its closed trades turned out. A source that keeps leading it wrong counts for less.')+
+  `<div class="panel">${names.length?`<table><tr><th>Source</th><th>Trust weight</th><th></th><th>Trades</th><th>Wins / losses</th><th style="text-align:right">Realised P/L</th></tr>${names.map(n=>{const s=src.find(x=>x.name===n)||{weight:1,wins:0,losses:0},b=bySrc[n]||{n:0,p:0};return `<tr><td class="t">${esc(n)}</td><td class="num" style="text-align:left">${(+s.weight).toFixed(2)}</td><td style="width:30%"><div class="bar"><i style="width:${Math.min(100,+s.weight/2*100)}%"></i></div></td><td>${b.n}</td><td>${s.wins} / ${s.losses}</td><td class="num ${cls(b.p)}">${usd(b.p)}</td></tr>`}).join('')}</table>`:'<div class="empty">No trades yet, so no trust has been learned.</div>'}</div>
+  <div class="panel"><div class="h2">Where the system looks</div><div class="pills">${['Alpaca / Benzinga news','Yahoo Finance (105 large US stocks)','MarketWatch top stories','MarketWatch market pulse','PR Newswire','BusinessWire','Nasdaq earnings','CNBC top news'].map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>`},
+ activity:()=>topbar('Investment head · Activity log')+head('Activity log','Every scan, skipped idea and error. This is also why a quiet day passed without a trade.')+
+  `<div class="panel"><div class="list">${D.runs.map(r=>`<div class="item"><div class="grow" style="white-space:normal">${esc(r.note)}</div><div class="s">${when(r.ts)}</div></div>`).join('')||'<div class="empty">No activity yet</div>'}</div></div>`,
+ costs:()=>{const tot=D.costs.reduce((a,c)=>a+ +c.cost,0),mx=Math.max(...D.costs.map(c=>+c.cost),0.0001);
+  return topbar('Investment head · Running costs')+head('Cost of running the system','LLM spend per day, reported by the model provider.')+
+  `<div class="stats" style="grid-template-columns:repeat(3,1fr);margin:0 0 20px"><div class="stat"><b>$${tot.toFixed(4)}</b><span>Total so far</span></div><div class="stat"><b>${D.costs.length?'$'+(tot/D.costs.length).toFixed(4):'–'}</b><span>Average per day</span></div><div class="stat"><b>${D.trades.length?'$'+(tot/D.trades.length).toFixed(4):'–'}</b><span>Per trade</span></div></div>
+  <div class="panel"><table><tr><th>Day</th><th></th><th style="text-align:right">LLM cost</th><th style="text-align:right">Tokens</th></tr>${D.costs.map(c=>`<tr><td>${c.day}</td><td style="width:50%"><div class="bar"><i style="width:${+c.cost/mx*100}%"></i></div></td><td class="num">$${c.cost}</td><td class="num">${(+c.tokens).toLocaleString()}</td></tr>`).join('')||'<tr><td colspan=4 class="empty">No spend yet</td></tr>'}</table></div>
+  <p class="mu">Hosting is a fixed monthly fee and is not included above.</p>`},
+ rules:()=>{const c=D.conditions;return topbar('Investment head · Rules')+head('Rules and instructions','The pilot rules enforced in code, and any changes received by email.')+
+  `<div class="grid2"><div class="panel"><div class="h2">Active conditions</div><dl class="kv"><dt>Max per stock</dt><dd>${c.max_position_pct}% of portfolio</dd><dt>Max holding</dt><dd>${c.max_hold_days} trading days</dd><dt>Cash reserve</dt><dd>${c.min_cash_pct}% minimum</dd><dt>New trades a day</dt><dd>up to ${c.max_new_trades_per_day}</dd><dt>Banned stocks</dt><dd>${c.banned_symbols.length?c.banned_symbols.map(esc).join(', '):'none'}</dd><dt>Trading</dt><dd>${c.paused?'<span class="st pend">Paused</span>':'<span class="st open">Active</span>'}</dd></dl></div>
+   <div class="panel"><div class="h2">Instructions received by email</div>${c.notes.length?c.notes.map(n=>`<div class="note">${esc(n)}</div>`).join(''):'<div class="empty">No instruction emails yet.</div>'}<p class="mu" style="font-size:12.5px">Only emails from the investment head are acted on. Emails can tighten the rules but never loosen the pilot limits.</p></div></div>
+   <div class="panel"><div class="h2">Fixed pilot rules</div><div class="pills">${['Every trade follows a specific news event','Sold within 3 trading days','Max 10% in one stock','Max 3 open positions per theme','No chasing stocks already up 4% today','Cash never fully used','Stop-loss -4% · take-profit +6%','Written reason and news link on every trade'].map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>`},
+ family:()=>{const k=D.share,X=derived();return topbar('Client family · Family view')+
+  `<div class="panel" style="display:flex;gap:16px;align-items:center;background:linear-gradient(160deg,#10261f,#121214 60%);border-color:#1d3a30"><div class="mark" style="width:44px;height:44px;font-size:20px">1</div><div class="grow"><div class="t" style="font-size:16px">Representative family · 1 of 14</div><div class="mu">Share of the portfolio: <b style="color:var(--tx)">${(k*100).toFixed(2)}%</b> (equal split assumed). Every figure on this page is this family's share.</div></div></div>`+
+  hero(k)+`<div class="panel"><div class="h2">Your share of each holding</div>${posCards(k,false)}</div><div class="panel"><div class="h2">Trades</div>${tradeRows(D.trades,k,false)}</div>`},
+ owner:()=>{const X=derived(),best=D.positions.slice().sort((a,b)=>b.plpc-a.plpc);
+  const msg=X.pl>0?'The portfolio is ahead of where it started.':X.pl<0?'The portfolio is slightly behind where it started.':'The portfolio is level with where it started.';
+  return topbar('Owner · Portfolio summary')+hero(1)+
+  `<div class="panel"><div class="h2">In plain words</div><p style="font-size:16px;margin:0">${msg} The system holds <b>${D.positions.length}</b> stocks, with <b>${usd(D.cash,0)}</b> kept in cash. It has completed <b>${X.closed.length}</b> trades so far, and the committee needs 20 by the end of the pilot.</p></div>
+  <div class="grid2"><div class="panel"><div class="h2">Doing best</div><div class="list">${best.slice(0,3).map(p=>`<div class="item">${av(p.symbol)}<div class="grow t">${esc(p.symbol)}</div>${badge(p.plpc)}</div>`).join('')||'<div class="empty">–</div>'}</div></div>
+  <div class="panel"><div class="h2">Doing worst</div><div class="list">${best.slice(-3).reverse().map(p=>`<div class="item">${av(p.symbol)}<div class="grow t">${esc(p.symbol)}</div>${badge(p.plpc)}</div>`).join('')||'<div class="empty">–</div>'}</div></div></div>`}
 };
+
 function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
-  $('#m').innerHTML=D?V[view]():'Loading…';draw(view==='family'?D.share:1);
+  const r=route(),key=PAGES[r.page]?r.page:'overview';
+  $('#nav').innerHTML=NAV.map(([s,items])=>`<div class="sec">${s}</div>`+items.map(([k,i,l])=>`<a href="#/${k}" class="${(key===k||(key==='trade'&&k==='trades'))?'on':''}"><i>${i}</i>${l}</a>`).join('')).join('');
+  if(!D){$('#m').innerHTML='<div class="empty">Loading…</div>';return}
+  $('#m').innerHTML=PAGES[key]();
+  wireChart(key==='family'?D.share:1);
 }
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;location.hash=view;render()});
-async function load(){try{D=await (await fetch('/api/data')).json();if(D.error)throw new Error(D.error);render()}catch(e){$('#m').textContent='Error: '+e.message}}
-load();setInterval(load,60000);
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
+async function load(){try{D=await (await fetch('/api/data')).json();if(D.error)throw new Error(D.error);const y=window.scrollY;render();window.scrollTo(0,y)}catch(e){$('#m').innerHTML='<div class="empty">Could not load data: '+esc(e.message)+'</div>'}}
+render();load();setInterval(load,60000);
 </script></body></html>
