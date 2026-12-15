@@ -120,9 +120,9 @@ async function tick() {
       if (t) { await closeTrade(t, 'news: ' + d.reason).catch((e) => note('sell failed: ' + e.message)); took++; }
       continue;
     }
-    if (d.action !== 'buy' || bought >= 3) continue;
+    if (d.action !== 'buy' || bought >= 4) continue;
     const eff = Number(d.confidence) * Math.min(weights[item.source] || 1, 1.2);
-    if (!(eff >= 0.6)) { await note(`Skipped ${symbol}: confidence ${eff.toFixed(2)} below 0.6`); continue; }
+    if (!(eff >= 0.5)) { await note(`Skipped ${symbol}: confidence ${eff.toFixed(2)} below 0.5`); continue; }
     const bad = guard.rejectBuy({ symbol, held, todayCount: todayCount + bought, cons });
     if (bad) { await note(`Skipped ${symbol}: ${bad}`); continue; }
     try {

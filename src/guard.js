@@ -1,6 +1,6 @@
 // Pure rule logic: every trade passes through here, whatever the LLM says.
 const DEFAULTS = {
-  max_position_pct: 10, max_hold_days: 3, min_cash_pct: 5, max_new_trades_per_day: 8,
+  max_position_pct: 10, max_hold_days: 3, min_cash_pct: 5, max_new_trades_per_day: 10,
   banned_symbols: [], paused: false, notes: [],
 };
 
