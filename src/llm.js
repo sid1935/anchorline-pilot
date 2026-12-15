@@ -15,7 +15,9 @@ async function json(purpose, system, user) {
   const d = await r.json();
   if (!r.ok) throw new Error('OpenRouter ' + r.status + ' ' + JSON.stringify(d).slice(0, 200));
   const u = d.usage || {};
-  await q('INSERT INTO llm_costs(purpose,model,cost,tokens) VALUES($1,$2,$3,$4)', [purpose, MODEL(), u.cost || (u.cost_details && u.cost_details.upstream_inference_cost) || 0, // BYOK keys report cost here u.total_tokens || 0]);
+  // BYOK keys report the real cost in cost_details
+  const cost = u.cost || (u.cost_details && u.cost_details.upstream_inference_cost) || 0;
+  await q('INSERT INTO llm_costs(purpose,model,cost,tokens) VALUES($1,$2,$3,$4)', [purpose, MODEL(), cost, u.total_tokens || 0]);
   const txt = d.choices[0].message.content.replace(/^```json|```$/g, '').trim();
   return JSON.parse(txt);
 }
