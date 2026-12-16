@@ -9,7 +9,7 @@ const every = (name, ms, fn) => {
   let busy = false;
   const run = async () => {
     if (busy) return; busy = true;
-    try { await fn(); } catch (e) { console.error(name, e.message); db.q('INSERT INTO runs(day,note) VALUES(now()::date,$1)', [`${name} error: ${e.message}`]).catch(() => {}); }
+    try { await fn(); (app.locals.beat = app.locals.beat || {})[name] = Date.now(); } catch (e) { console.error(name, e.message); db.q('INSERT INTO runs(day,note) VALUES(now()::date,$1)', [`${name} error: ${e.message}`]).catch(() => {}); }
     busy = false;
   };
   run(); setInterval(run, ms);

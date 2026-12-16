@@ -72,8 +72,22 @@ tr.link{cursor:pointer}tr.link:hover td{background:var(--panel2)}
 .timeline{border-left:1px solid var(--line);margin-left:6px;padding-left:20px}.timeline>div{position:relative;padding-bottom:18px}
 .timeline>div:before{content:"";position:absolute;left:-26px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--gn);box-shadow:0 0 0 4px var(--bg)}
 .timeline>div.x:before{background:var(--dim)}
+.views{display:flex;gap:4px;margin-bottom:18px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:13px;width:max-content;max-width:100%;overflow-x:auto}
+.views a{padding:8px 16px;border-radius:9px;color:var(--mu);text-decoration:none;font-weight:600;font-size:13px;white-space:nowrap}
+.views a small{font-weight:500;opacity:.7;margin-left:6px}
+.views a.on{background:#f4f4f5;color:#0a0a0b}
+.dot.off{background:var(--dim);box-shadow:0 0 0 3px #5b5b6322}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:20px}
+.strip .panel{margin:0}.big2{font-size:30px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.strip a.mu{font-size:12.5px;text-decoration:none}
+.sum{list-style:none;margin:0;padding:0}.sum li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}.sum li:first-child{border:0}.sum li b{min-width:150px;color:var(--mu);font-weight:500}
+.clamp{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:var(--tx);font-size:13px}
+.src{font-size:12.5px;color:var(--bl);text-decoration:none}.src:hover{text-decoration:underline}
+.sk{border-radius:14px;background:linear-gradient(90deg,var(--panel) 25%,var(--panel2) 50%,var(--panel) 75%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.panel{overflow-x:auto}
 @media(max-height:820px){aside{padding:16px 12px}.brand{padding-bottom:10px}.sec{padding:10px 12px 4px}nav a{padding:6px 12px}.side-foot{display:none}}
-@media(max-width:900px){main{margin-left:0}aside{position:static;width:auto;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;flex-wrap:wrap;gap:4px}.sec{width:100%}.hero,.grid2{grid-template-columns:1fr}main{padding:18px}.big{font-size:40px}.side-foot{display:none}}
+@media(max-width:900px){main{margin-left:0}aside{position:static;width:auto;height:auto;overflow:visible;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;flex-wrap:wrap;gap:4px}.sec{width:100%}.hero,.grid2,.strip{grid-template-columns:1fr}main{padding:18px}.big{font-size:40px}.side-foot{display:none}.stats[style]{grid-template-columns:repeat(2,1fr)!important}.sum li{flex-direction:column;gap:2px}.kv{grid-template-columns:110px 1fr}}
 </style></head><body>
 <div class="app">
 <aside>
@@ -81,7 +95,7 @@ tr.link{cursor:pointer}tr.link:hover td{background:var(--panel2)}
   <nav id="nav"></nav>
   <div class="side-foot"><b>Paper money pilot</b>Prices are real, money is not. Not investment advice.</div>
 </aside>
-<main id="m"><div class="empty">Loading…</div></main>
+<main id="m"><div class="sk" style="height:44px;width:420px;margin-bottom:22px"></div><div class="sk" style="height:260px;margin-bottom:20px"></div><div class="sk" style="height:160px"></div></main>
 </div>
 <script>
 const $=(s)=>document.querySelector(s);
@@ -172,22 +186,34 @@ function posCards(k,link){
     <div class="row"><div class="grow"><div class="s">Position value</div><div class="t num" style="text-align:left">${usd(p.value*k)}</div></div>${t.entry_price?`<div><div class="s">Entry</div><div class="t num">${usd(+t.entry_price)}</div></div>`:''}</div>
     ${t.news_headline&&link?`<div class="s" style="white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${esc(t.news_headline)}</div>`:''}</a>`}).join('')}</div>`;
 }
-function tradeRows(list,k,full){
-  if(!list.length)return '<div class="empty">No trades yet. The system waits for a news event worth trading.</div>';
-  return `<table><tr><th>Stock</th><th>Status</th><th>Entry</th><th>Exit</th><th style="text-align:right">P/L</th>${full?'<th>News behind the trade</th>':''}</tr>${list.map(t=>`
+function tradeRows(list,k,full,empty){
+  if(!list.length)return `<div class="empty">${empty||'No trades yet. The system waits for a news event worth trading.'}</div>`;
+  return `<table><tr><th>Stock</th><th>Status</th><th>Entry</th><th>Exit</th><th style="text-align:right">P/L</th>${full?'<th>Why it was bought · news link</th>':''}</tr>${list.map(t=>`
    <tr class="${full?'link':''}" ${full?`onclick="location.hash='#/trade/${t.id}'"`:''}>
     <td><div class="row">${av(t.symbol,32)}<div><div class="t">${esc(t.symbol)}</div><div class="s">${esc(t.theme||'')}</div></div></div></td>
     <td>${statusChip(t.status)}</td>
     <td class="num" style="text-align:left">${t.entry_price?usd(+t.entry_price):'–'}<div class="s">${t.entry_time?when(t.entry_time):''}</div></td>
     <td class="num" style="text-align:left">${t.exit_price?usd(+t.exit_price):'–'}<div class="s">${esc((t.exit_reason||'').slice(0,46))}</div></td>
     <td class="num ${cls(+t.pnl)}">${t.pnl!=null?usd(+t.pnl*k):'–'}</td>
-    ${full?`<td style="max-width:360px"><div class="s" style="white-space:normal">${esc(t.news_headline)}</div><div class="s">${esc(t.news_source)}</div></td>`:''}</tr>`).join('')}</table>`;
+    ${full?`<td style="min-width:300px;max-width:420px"><div class="clamp">${esc(t.reason)}</div><div class="s" style="margin-top:3px">${esc(t.news_source)}${t.news_url?` · <a class="src" target="_blank" rel="noopener" href="${esc(t.news_url)}" onclick="event.stopPropagation()">Open news ↗</a>`:''}</div></td>`:''}</tr>`).join('')}</table>`;
+}
+const ago=(t)=>{if(!t)return'not yet';const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+const ring=(n,tot)=>{const r=34,C=2*Math.PI*r,f=Math.min(1,n/tot);return `<svg width="92" height="92" viewBox="0 0 86 86" style="flex:none"><circle cx="43" cy="43" r="${r}" fill="none" stroke="#222226" stroke-width="8"/><circle cx="43" cy="43" r="${r}" fill="none" stroke="#34d399" stroke-width="8" stroke-linecap="round" stroke-dasharray="${f*C} ${C}" transform="rotate(-90 43 43)"/><text x="43" y="48" text-anchor="middle" fill="#f4f4f5" font-size="20" font-weight="700">${n}/${tot}</text></svg>`};
+const instrMails=()=>(D.mails||[]).filter(m=>m.patch&&Object.keys(m.patch).length);
+function strip(){
+  const X=derived(),c=D.conditions,today=String(D.now).slice(0,10),ct=D.costs.find(x=>x.day===today),tot=D.costs.reduce((a,x)=>a+ +x.cost,0),m=instrMails()[0];
+  return `<div class="strip">
+   <div class="panel"><div class="row">${ring(X.closed.length,20)}<div><div class="t">20-trade target</div><div class="mu">${X.closed.length} completed · ${D.positions.length} open</div><div class="mu">${X.daysLeft} trading day${X.daysLeft===1?'':'s'} left</div></div></div></div>
+   <div class="panel"><div class="mu">LLM cost today</div><div class="big2">$${(ct?+ct.cost:0).toFixed(4)}</div><div class="mu" style="margin:2px 0 8px">Total $${tot.toFixed(4)}${D.trades.length?` · $${(tot/D.trades.length).toFixed(4)} per trade`:''}</div><a class="mu" href="#/costs">Daily breakdown →</a></div>
+   <div class="panel"><div class="mu">Rules in force</div><div class="t" style="margin:4px 0">≤${c.max_position_pct}% per stock · sell within ${c.max_hold_days}d · ≥${c.min_cash_pct}% cash${c.paused?' · <span class="neg">PAUSED</span>':''}</div><div class="mu" style="margin-bottom:8px">${m?`Last instruction email ${when(m.ts)}: ${esc((m.subject||'').slice(0,50))}`:'No instruction emails received yet'}</div><a class="mu" href="#/rules">All rules →</a></div></div>`;
 }
 const head=(t,p)=>`<div class="pagehead"><h2>${t}</h2><p>${p}</p></div>`;
-const topbar=(label)=>`<div class="top"><h1>${label}</h1><span class="chip"><span class="dot"></span>Live · paper account</span><span class="chip">${derived().daysLeft} trading days left</span></div>`;
+const topbar=(label)=>{const s=D.status||{},c=s.clock,b=s.beat||{},k=route().page,V=k==='family'?'f':k==='owner'?'o':'k';
+  return `<div class="views"><a href="#/overview" class="${V==='k'?'on':''}">Karthik<small>every trade</small></a><a href="#/family" class="${V==='f'?'on':''}">Client family<small>1 of 14</small></a><a href="#/owner" class="${V==='o'?'on':''}">Mr Anand<small>summary</small></a></div>
+  <div class="top"><h1>${label}</h1><span class="chip"><span class="dot ${c&&c.is_open?'':'off'}"></span>${c?(c.is_open?'Market open':'Market closed · opens '+when(c.next_open)):'Market status unknown'}</span><span class="chip">Last scan ${ago(b.tick)}</span><span class="chip">Inbox checked ${ago(b.inbox)}</span><span class="chip">${derived().daysLeft} trading days left</span></div>`};
 
 const PAGES={
- overview:()=>topbar('Investment head · Overview')+hero(1)+
+ overview:()=>topbar('Karthik · Overview')+hero(1)+strip()+
   `<div class="panel"><div class="h2">Open positions<a class="sp mu" href="#/positions">See all →</a></div>${posCards(1,true)}</div>
    <div class="grid2"><div class="panel"><div class="h2">Latest trades<a class="sp mu" href="#/trades">See all →</a></div>${tradeRows(D.trades.slice(0,5),1,true)}</div>
    <div class="panel"><div class="h2">Latest decisions<a class="sp mu" href="#/activity">Activity log →</a></div><div class="list">${D.runs.slice(0,5).map(r=>`<div class="item"><div class="grow"><div style="white-space:normal">${esc(r.note.slice(0,140))}</div><div class="s">${when(r.ts)}</div></div></div>`).join('')||'<div class="empty">Nothing yet</div>'}</div></div></div>`,
@@ -195,7 +221,7 @@ const PAGES={
   `<div class="stats" style="grid-template-columns:repeat(4,1fr);margin:0 0 20px"><div class="stat"><b>${D.positions.length}</b><span>Open</span></div><div class="stat"><b>${usd(derived().invested,0)}</b><span>Invested</span></div><div class="stat"><b>${(derived().invested/D.equity*100).toFixed(1)}%</b><span>Of portfolio</span></div><div class="stat"><b>${usd(D.cash,0)}</b><span>Cash</span></div></div>`+posCards(1,true),
  trades:()=>{const f=route().id||'all';let l=D.trades;if(f==='open')l=l.filter(t=>t.status!=='closed');if(f==='closed')l=l.filter(t=>t.status==='closed');
   return topbar('Investment head · Trades')+head('Every trade','Each trade has a written reason and the news it came from. Click a row to open it.')+
-  `<div class="filters">${[['all','All'],['open','Open'],['closed','Closed']].map(([k,v])=>`<button class="${f===k?'on':''}" onclick="location.hash='#/trades/${k}'">${v}</button>`).join('')}</div><div class="panel">${tradeRows(l,1,true)}</div>`},
+  `<div class="filters">${[['all','All'],['open','Open'],['closed','Closed']].map(([k,v])=>`<button class="${f===k?'on':''}" onclick="location.hash='#/trades/${k}'">${v}</button>`).join('')}</div><div class="panel">${tradeRows(l,1,true,f==='closed'?'No closed trades yet. Positions are sold on a stop-loss, take-profit, the 3-day limit, or the planned exit (first planned exits: 16 Dec, 8:30 pm IST).':f==='open'?'No open trades right now.':'')}</div>`},
  trade:()=>{const t=D.trades.find(x=>String(x.id)===route().id);if(!t)return topbar('Trade')+'<div class="empty">Trade not found.</div>';
   const px=D.positions.find(p=>p.symbol===t.symbol);
   return topbar('Investment head · Trade')+`<div class="crumb"><a href="#/trades">Trades</a> / ${esc(t.symbol)} #${t.id}</div>
@@ -220,14 +246,23 @@ const PAGES={
  rules:()=>{const c=D.conditions;return topbar('Investment head · Rules')+head('Rules and instructions','The pilot rules enforced in code, and any changes received by email.')+
   `<div class="grid2"><div class="panel"><div class="h2">Active conditions</div><dl class="kv"><dt>Max per stock</dt><dd>${c.max_position_pct}% of portfolio</dd><dt>Max holding</dt><dd>${c.max_hold_days} trading days</dd><dt>Cash reserve</dt><dd>${c.min_cash_pct}% minimum</dd><dt>New trades a day</dt><dd>up to ${c.max_new_trades_per_day}</dd><dt>Banned stocks</dt><dd>${c.banned_symbols.length?c.banned_symbols.map(esc).join(', '):'none'}</dd><dt>Trading</dt><dd>${c.paused?'<span class="st pend">Paused</span>':'<span class="st open">Active</span>'}</dd></dl></div>
    <div class="panel"><div class="h2">Instructions received by email</div>${c.notes.length?c.notes.map(n=>`<div class="note">${esc(n)}</div>`).join(''):'<div class="empty">No instruction emails yet.</div>'}<p class="mu" style="font-size:12.5px">Only emails from the investment head are acted on. Emails can tighten the rules but never loosen the pilot limits.</p></div></div>
+   <div class="panel"><div class="h2">Instruction email log</div>${instrMails().length?`<table><tr><th>Received</th><th>Subject</th><th>Rule change applied</th></tr>${instrMails().map(m=>`<tr><td class="s">${when(m.ts)}</td><td>${esc(m.subject)}</td><td class="s" style="white-space:normal">${esc(JSON.stringify(m.patch))}</td></tr>`).join('')}</table>`:'<div class="empty">No instruction emails received yet. When Karthik emails a change, it appears here with the time it took effect.</div>'}</div>
    <div class="panel"><div class="h2">Fixed pilot rules</div><div class="pills">${['Every trade follows a specific news event','Sold within 3 trading days','Max 10% in one stock','Max 3 open positions per theme','No chasing stocks already up 4% today','Cash never fully used','Stop-loss -4% · take-profit +6%','Written reason and news link on every trade'].map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>`},
  family:()=>{const k=D.share,X=derived();return topbar('Client family · Family view')+
   `<div class="panel" style="display:flex;gap:16px;align-items:center;background:linear-gradient(160deg,#10261f,#121214 60%);border-color:#1d3a30"><div class="mark" style="width:44px;height:44px;font-size:20px">1</div><div class="grow"><div class="t" style="font-size:16px">Representative family · 1 of 14</div><div class="mu">Share of the portfolio: <b style="color:var(--tx)">${(k*100).toFixed(2)}%</b> (equal split assumed). Every figure on this page is this family's share.</div></div></div>`+
+  `<div class="panel"><div class="h2">In plain words</div><p style="font-size:16px;margin:0">Your family's share of the portfolio is worth <b>${usd(D.equity*k)}</b>, which is <b class="${cls(X.pl)}">${X.pl>=0?'up':'down'} ${usd(Math.abs(X.pl*k))} (${pct(X.pl/D.start)})</b> since 14 December. We hold <b>${D.positions.length}</b> stocks for you and keep <b>${usd(D.cash*k,0)}</b> in cash. Each stock is bought because of a specific news event and sold within 3 trading days.</p></div>`+
   hero(k)+`<div class="panel"><div class="h2">Your share of each holding</div>${posCards(k,false)}</div><div class="panel"><div class="h2">Trades</div>${tradeRows(D.trades,k,false)}</div>`},
  owner:()=>{const X=derived(),best=D.positions.slice().sort((a,b)=>b.plpc-a.plpc);
   const msg=X.pl>0?'The portfolio is ahead of where it started.':X.pl<0?'The portfolio is slightly behind where it started.':'The portfolio is level with where it started.';
-  return topbar('Owner · Portfolio summary')+hero(1)+
-  `<div class="panel"><div class="h2">In plain words</div><p style="font-size:16px;margin:0">${msg} The system holds <b>${D.positions.length}</b> stocks, with <b>${usd(D.cash,0)}</b> kept in cash. It has completed <b>${X.closed.length}</b> trades so far, and the committee needs 20 by the end of the pilot.</p></div>
+  const wk=Date.now()-7*864e5,bought=D.trades.filter(t=>t.entry_time&&new Date(t.entry_time)>=wk).length,sold=X.closed.filter(t=>t.exit_time&&new Date(t.exit_time)>=wk),soldPl=sold.reduce((a,t)=>a+ +t.pnl,0),nm=instrMails().length;
+  return topbar('Mr Anand · Portfolio summary')+
+  `<div class="panel"><div class="h2">Summary at a glance</div><ul class="sum">
+   <li><b>Portfolio value</b><span>${usd(D.equity)} · <span class="${cls(X.pl)}">${X.pl>=0?'up':'down'} ${usd(Math.abs(X.pl))} (${pct(X.pl/D.start)})</span> since 14 Dec</span></li>
+   <li><b>Trades</b><span>${X.closed.length} completed of the 20 required · ${D.positions.length} open now</span></li>
+   <li><b>Win rate</b><span>${X.closed.length?`${X.wins} of ${X.closed.length} completed trades made money (${Math.round(X.wins/X.closed.length*100)}%)`:'No completed trades yet'}</span></li>
+   <li><b>Changed this week</b><span>Bought ${bought} · sold ${sold.length}${sold.length?` (<span class="${cls(soldPl)}">${usd(soldPl)}</span>)`:''}</span></li>
+   <li><b>Rule changes</b><span>${nm?`${nm} instruction email${nm>1?'s':''} received and applied`:'None. The original pilot rules are in force.'}</span></li></ul>
+   <p class="mu" style="margin:12px 0 0">${msg}</p></div>`+hero(1)+`
   <div class="grid2"><div class="panel"><div class="h2">Doing best</div><div class="list">${best.slice(0,3).map(p=>`<div class="item">${av(p.symbol)}<div class="grow t">${esc(p.symbol)}</div>${badge(p.plpc)}</div>`).join('')||'<div class="empty">–</div>'}</div></div>
   <div class="panel"><div class="h2">Doing worst</div><div class="list">${best.slice(-3).reverse().map(p=>`<div class="item">${av(p.symbol)}<div class="grow t">${esc(p.symbol)}</div>${badge(p.plpc)}</div>`).join('')||'<div class="empty">–</div>'}</div></div></div>`}
 };
@@ -235,7 +270,7 @@ const PAGES={
 function render(){
   const r=route(),key=PAGES[r.page]?r.page:'overview';
   $('#nav').innerHTML=NAV.map(([s,items])=>`<div class="sec">${s}</div>`+items.map(([k,i,l])=>`<a href="#/${k}" class="${(key===k||(key==='trade'&&k==='trades'))?'on':''}"><i>${i}</i>${l}</a>`).join('')).join('');
-  if(!D){$('#m').innerHTML='<div class="empty">Loading…</div>';return}
+  if(!D)return;
   $('#m').innerHTML=PAGES[key]();
   wireChart(key==='family'?D.share:1);
 }
